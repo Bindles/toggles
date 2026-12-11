@@ -107,7 +107,8 @@ agree without shared state, and raising a percentage only adds actors.
 ## Status
 
 0.2.0. Core, axum middleware, SQL store, admin API, iron adapter and a demo.
-55 tests plus doc tests, format and clippy clean. MSRV 1.89, edition 2021, MIT.
+47 tests, doc tests included, format and clippy clean. MSRV 1.89, edition 2021,
+MIT.
 
 The crate name `iron` on crates.io belongs to an unrelated, unmaintained
 framework, so `toggles-iron` stays a path or git dependency until iron has a
