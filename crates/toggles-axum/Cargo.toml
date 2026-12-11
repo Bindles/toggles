@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "axum middleware for the toggles feature flag crate: hide a route while its flag is off."
 keywords = ["feature-flags", "axum", "middleware"]
 categories = ["web-programming"]

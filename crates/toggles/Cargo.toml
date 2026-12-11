@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "Feature flags shaped like Ruby's Flipper: boolean, actor and percentage gates with in-memory and JSON-file stores."
 keywords = ["feature-flags", "flipper", "toggles"]
 categories = ["web-programming", "development-tools"]

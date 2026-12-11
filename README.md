@@ -1,7 +1,6 @@
 # toggles
 
 [![CI](https://github.com/Bindles/toggles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Bindles/toggles/actions/workflows/ci.yml)
-[![crates.io](https://img.shields.io/crates/v/toggles.svg)](https://crates.io/crates/toggles)
 
 Feature flags for Rust, shaped like Ruby's [Flipper](https://github.com/flippercloud/flipper).
 

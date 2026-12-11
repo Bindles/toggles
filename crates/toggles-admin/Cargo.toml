@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 description = "JSON admin API for the toggles feature flag crate: list, read, replace and delete flags."
 keywords = ["feature-flags", "admin", "axum"]
 categories = ["web-programming"]
