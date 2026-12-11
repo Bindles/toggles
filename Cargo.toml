@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/toggles",
+    "crates/toggles-axum",
+    "crates/toggles-sqlx",
+    "crates/toggles-admin",
+    "examples/axum-demo",
+]
+# The iron adapter has its own lockfile and depends on iron from git. The crate
+# name `iron` on crates.io belongs to an unrelated framework, so this crate is
+# not published and not a workspace member.
+exclude = ["crates/toggles-iron"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT"
+authors = ["Bindles"]
+repository = "https://github.com/Bindles/toggles"

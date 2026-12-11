@@ -1,0 +1,26 @@
+[package]
+name = "toggles-sqlx"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "SQL store for the toggles feature flag crate: SQLite and Postgres through sqlx."
+keywords = ["feature-flags", "sqlx", "sqlite", "postgres"]
+categories = ["database"]
+
+[dependencies]
+async-trait = "0.1"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "any"] }
+time = { version = "0.3", features = ["formatting"] }
+toggles = { path = "../toggles", version = "0.2.0" }
+
+[features]
+default = []
+sqlite = ["sqlx/sqlite"]
+postgres = ["sqlx/postgres"]
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

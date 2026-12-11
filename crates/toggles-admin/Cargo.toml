@@ -1,0 +1,24 @@
+[package]
+name = "toggles-admin"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "JSON admin API for the toggles feature flag crate: list, read, replace and delete flags."
+keywords = ["feature-flags", "admin", "axum"]
+categories = ["web-programming"]
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+subtle = "2"
+toggles = { path = "../toggles", version = "0.2.0" }
+tracing = "0.1"
+
+[dev-dependencies]
+http-body-util = "0.1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }

@@ -1,0 +1,20 @@
+[package]
+name = "toggles-axum"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "axum middleware for the toggles feature flag crate: hide a route while its flag is off."
+keywords = ["feature-flags", "axum", "middleware"]
+categories = ["web-programming"]
+
+[dependencies]
+axum = "0.8"
+toggles = { path = "../toggles", version = "0.2.0" }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }

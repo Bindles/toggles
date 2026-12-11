@@ -1,0 +1,23 @@
+[package]
+name = "toggles-iron"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT"
+authors = ["Bindles"]
+repository = "https://github.com/Bindles/toggles"
+description = "iron adapter for the toggles feature flag crate: a process handle, a controller helper and the admin router."
+publish = false
+
+[dependencies]
+# `iron` on crates.io is an unrelated, unmaintained framework, so this crate
+# stays unpublished and takes iron from git. The `auth` feature is what gives
+# `Context::current_user`, used to find the flag actor.
+iron = { git = "https://github.com/Bindles/iron", default-features = false, features = ["auth"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+toggles = { path = "../toggles" }
+toggles-admin = { path = "../toggles-admin" }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
