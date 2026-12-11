@@ -1,6 +1,13 @@
 # toggles
 
+[![CI](https://github.com/Bindles/toggles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Bindles/toggles/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/toggles.svg)](https://crates.io/crates/toggles)
+
 Feature flags for Rust, shaped like Ruby's [Flipper](https://github.com/flippercloud/flipper).
+
+[Website](https://bindles-rust-ports-qr8ppo.freebuff.site/toggles) ·
+[Source](https://github.com/Bindles/toggles) ·
+[Blog: flags without a service](https://bindles-rust-ports-qr8ppo.freebuff.site/blog/flags-without-a-service)
 
 A flag is off until a gate turns it on. Three gates exist: a boolean, a list of
 actors, and a stable percentage of actors. The core crate has no web
