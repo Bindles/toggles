@@ -1,67 +1,209 @@
 # toggles-admin
 
-A small JSON admin API for [`toggles`](https://crates.io/crates/toggles). It is
-a plain axum router, so it mounts on an axum app or an iron app.
+A small JSON admin API for [`toggles`](https://crates.io/crates/toggles).
+
+It is a plain axum router, so it mounts on an axum app or an iron app. Every
+route needs a bearer token. Whole-gate replacement keeps the semantics simple:
+a `PUT` is the complete new state of one flag.
+
+Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
+
+- [Install](#install)
+- [Mount](#mount)
+- [Routes](#routes)
+- [Payloads](#payloads)
+- [Status codes](#status-codes)
+- [Examples](#examples)
+- [Auth](#auth)
+- [Security](#security)
+- [Tests](#tests)
+- [Limits](#limits)
+
+## Install
+
+```toml
+[dependencies]
+toggles = "0.2"
+toggles-admin = "0.2"
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+```
+
+## Mount
 
 ```rust
-use axum::Router;
 use toggles::Toggles;
 use toggles_admin::{Admin, Auth};
 
-let toggles = Toggles::default();
-let admin = Admin::new(toggles, Auth::Bearer("change-me".into()));
-let app: Router = Router::new().merge(admin.router());
-let _ = app;
+let flags = Toggles::in_memory();
+let app = axum::Router::new()
+    .merge(Admin::new(flags, Auth::Bearer("change-me".into())).router());
 ```
+
+The router is stateless once built. Nest it under a prefix if you like:
+
+```rust
+let app = axum::Router::new()
+    .nest("/admin", Admin::new(flags, Auth::Bearer("change-me".into())).router());
+```
+
+Then the list is `/admin/toggles`.
 
 ## Routes
 
 | Method | Path | Body | Answer |
 |---|---|---|---|
-| GET | `/toggles` | — | `{"flags":[{"name":"x","enabled":true,"gates":{...}}]}` |
-| GET | `/toggles/{flag}` | — | `{"name":"x","gates":{...}}` |
-| PUT | `/toggles/{flag}` | `{"boolean":true,"percentage":10,"actors":["u1"]}` | `200` + gates |
-| DELETE | `/toggles/{flag}` | — | `204` |
+| GET | `/toggles` | — | Every flag with its gates. |
+| GET | `/toggles/{flag}` | — | One flag with its gates. |
+| PUT | `/toggles/{flag}` | `{boolean?, actors?, percentage?}` | `204 No Content`. |
+| DELETE | `/toggles/{flag}` | — | `204 No Content`. |
 
-`PUT` replaces every gate. A missing field means `null` or an empty list, so it
-is also how you turn a gate off.
+The body limit is 64 KiB. These routes read and write only flags.
 
-`gates` is `{"boolean":true,"actors":["u1"],"percentage":10}` with empty or
-null fields omitted.
+## Payloads
+
+`GET /toggles`:
+
+```json
+{
+  "flags": [
+    {
+      "name": "checkout",
+      "enabled": true,
+      "gates": {
+        "boolean": true,
+        "actors": ["user-7"],
+        "percentage": 25
+      }
+    },
+    {
+      "name": "search",
+      "enabled": false,
+      "gates": {}
+    }
+  ]
+}
+```
+
+`enabled` is the answer for an anonymous visitor. It is `true` only when the
+boolean gate is on.
+
+`GET /toggles/{flag}`:
+
+```json
+{
+  "name": "checkout",
+  "gates": {
+    "boolean": true,
+    "actors": ["user-7"],
+    "percentage": 25
+  }
+}
+```
+
+`PUT` replaces **every** gate:
+
+```json
+{"boolean": true, "actors": ["user-7", "user-9"], "percentage": 25}
+```
+
+- A missing `boolean` becomes `null`.
+- A missing `actors` becomes an empty list.
+- A missing `percentage` becomes `null`.
+- An unknown field is ignored.
+- `percentage` must be 0–100.
+
+To clear one gate, send the rest without it. To turn a flag off for everyone,
+send `{}` or `{"boolean":false}` with no actors and no percentage.
+
+## Status codes
+
+| Status | When |
+|---|---|
+| 200 | `GET` found the flag. |
+| 204 | `PUT` or `DELETE` succeeded. |
+| 401 | Missing or wrong bearer token. |
+| 404 | `GET` of an unknown flag. |
+| 422 | Percentage above 100, or a body that is not the expected JSON. |
+| 500 | The store failed. |
+
+`DELETE` of an unknown flag is `204`; it is idempotent. `PUT` of an unknown
+flag creates it, so a `PUT` with `{}` creates an off flag.
+
+## Examples
+
+```sh
+TOKEN=change-me
+BASE=http://127.0.0.1:3000
+
+# List every flag.
+curl -s -H "Authorization: Bearer $TOKEN" "$BASE/toggles" | jq .
+
+# Turn a flag on for everyone.
+curl -s -o /dev/null -w '%{http_code}\n' -X PUT "$BASE/toggles/checkout" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"boolean":true}'
+
+# A 10% rollout, with two ids always on.
+curl -s -o /dev/null -w '%{http_code}\n' -X PUT "$BASE/toggles/search" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"actors":["user-7","user-9"],"percentage":10}'
+
+# Remove a flag and its gates.
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE "$BASE/toggles/search" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+A small deploy script can use these calls to set the flags for an environment.
 
 ## Auth
 
-`Auth::Bearer(token)` requires `Authorization: Bearer <token>` on every route,
-compared in constant time with `subtle`. A missing or wrong token is
-`401 {"error":"unauthorized"}` with `WWW-Authenticate: Bearer`.
-
-`Auth::Open` is explicit, needs a token-free caller, and logs one warning at
-`warn` level when the `Admin` is built. Use it only behind another layer that
-already authenticates.
-
-## Errors
-
-| Case | Answer |
+| Variant | Effect |
 |---|---|
-| unknown flag on GET or PUT | `404 {"error":"unknown flag"}` |
-| percentage above 100 | `422 {"error":"percentage must be from 0 to 100"}` |
-| malformed JSON | `422 {"error":"invalid body"}` |
-| body above 64 KiB | `413` |
-| store failure | `500 {"error":"store error"}` |
+| `Auth::Bearer(token)` | Requires `Authorization: Bearer <token>` on every route. |
+| `Auth::Open` | No check. Logs a warning when the admin is built. |
 
-A store failure is logged with `tracing`; the error text is not sent to the
-caller. The token is never logged.
+The compare is constant-time. There is one token and no user model. For several
+operators, put an auth proxy in front and give each operator a proxy identity.
 
-## Mount it on iron
+The token is not hashed and lives in memory. Read it from an environment
+variable at startup; do not commit it.
 
-```rust,ignore
-let mut app = iron::Application::new("app");
-toggles_iron::mount_admin(&mut app, admin);
+## Security
+
+- Bearer token over TLS only.
+- Keep the admin router on a private network or a separate port.
+- The API can enable any feature for any user. Treat it as an admin surface.
+- No CSRF protection is needed for a bearer header from a non-browser client,
+  but a browser page must not hold the token.
+- The `Open` variant is for a local demo. Never expose it.
+- Audit changes at your proxy: method, path, status and operator.
+
+## Tests
+
+```sh
+cargo test -p toggles-admin
 ```
 
-## Scope
+The tests use `MemoryStore` and `tower::ServiceExt::oneshot`. They check:
 
-No cookies, so there is no CSRF surface. CORS and the outer auth layer are the
-host's job. The API is JSON only; 0.2.0 ships no HTML dashboard.
+- `GET /toggles` returns every flag and its gates.
+- `GET` of an unknown flag returns `404`.
+- `PUT` creates a flag and replaces every gate.
+- A missing actor list clears the old actors.
+- `percentage = 101` returns `422`.
+- `DELETE` removes the flag and is idempotent.
+- A missing and a wrong token return `401`.
+- `Auth::Open` allows the call.
 
-MSRV 1.89, edition 2021, MIT.
+## Limits
+
+- No PATCH; `PUT` is whole-gate only.
+- No history or audit table.
+- One bearer token.
+- No rate limit; put one at the proxy.
+- No HTML UI.
+
+## License
+
+MIT.
