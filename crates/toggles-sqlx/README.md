@@ -1,6 +1,6 @@
 # toggles-sqlx
 
-A [`toggles`](https://crates.io/crates/toggles) store on SQLite or Postgres,
+A [`toggles`](https://github.com/Bindles/toggles) store on SQLite or Postgres,
 through `sqlx` and its `Any` driver.
 
 Flags survive a restart and are shared by every process that opens the same
@@ -22,10 +22,12 @@ Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
 
 ```toml
 [dependencies]
-toggles = "0.2"
-toggles-sqlx = "0.2"
+toggles = { git = "https://github.com/Bindles/toggles" }
+toggles-sqlx = { git = "https://github.com/Bindles/toggles" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
+
+Not on crates.io yet. Use the git dependency above.
 
 The crate enables the `sqlx` features it needs: `runtime-tokio`, `any`,
 `sqlite` and `postgres`. TLS is not enabled by default.

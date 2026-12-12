@@ -20,7 +20,7 @@ async fn get(app: Router, path: &str) -> (StatusCode, String) {
 
 #[tokio::test]
 async fn the_beta_page_is_hidden_until_the_flag_is_on() {
-    let toggles: Toggles = flags();
+    let toggles: Toggles = flags().await;
 
     assert_eq!(
         get(app(toggles.clone()), "/beta").await.0,
@@ -36,7 +36,7 @@ async fn the_beta_page_is_hidden_until_the_flag_is_on() {
 
 #[tokio::test]
 async fn the_index_page_explains_the_demo() {
-    let (status, body) = get(app(flags()), "/").await;
+    let (status, body) = get(app(flags().await), "/").await;
 
     assert_eq!(status, StatusCode::OK);
     assert!(body.contains("/beta"));

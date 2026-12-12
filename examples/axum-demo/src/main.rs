@@ -11,7 +11,7 @@ async fn main() {
 
     println!("axum-demo on http://{address}");
 
-    axum::serve(listener, app(flags()))
+    axum::serve(listener, app(flags().await))
         .await
         .expect("serve the demo");
 }

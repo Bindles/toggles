@@ -13,9 +13,15 @@ use toggles_axum::{require_flag, RequireFlag};
 /// The bearer token the demo admin API expects.
 pub const ADMIN_TOKEN: &str = "demo-token";
 
-/// The flags of the demo. `beta` starts off.
-pub fn flags() -> Toggles {
-    Toggles::default()
+/// The flags of the demo. `beta` exists but is off for anonymous visitors, so
+/// the admin `PUT` has a flag to replace.
+pub async fn flags() -> Toggles {
+    let flags = Toggles::default();
+    flags
+        .enable_actor("beta", "demo-user")
+        .await
+        .expect("the memory store cannot fail");
+    flags
 }
 
 /// Build the demo app around `toggles`.

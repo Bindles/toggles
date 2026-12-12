@@ -1,7 +1,7 @@
 # toggles-iron
 
 The [iron](https://crates.io/crates/iron) adapter for
-[`toggles`](https://crates.io/crates/toggles).
+[`toggles`](https://github.com/Bindles/toggles).
 
 iron's `Application` has fixed fields and no extension map. The adapter keeps
 one process-wide flag source instead. Install it once at startup, then read
@@ -21,10 +21,12 @@ Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
 
 ```toml
 [dependencies]
-toggles = "0.2"
-toggles-iron = "0.2"
+toggles = { git = "https://github.com/Bindles/toggles" }
+toggles-iron = { git = "https://github.com/Bindles/toggles" }
 iron = "0.6"
 ```
+
+Not on crates.io yet. Use the git dependency above.
 
 ## Use
 

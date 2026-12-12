@@ -23,8 +23,10 @@ Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
 
 ```toml
 [dependencies]
-toggles = "0.2"
+toggles = { git = "https://github.com/Bindles/toggles" }
 ```
+
+Not on crates.io yet. Use the git dependency above.
 
 The crate is async, with `async-trait` and `serde`. It does not bring a web
 framework or a database.

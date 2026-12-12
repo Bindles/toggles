@@ -3,10 +3,13 @@
 A small app that shows the `toggles` crates together:
 
 - `/` is always on.
-- `/beta` sits behind the `beta` flag and answers `404` until it is enabled.
+- `/beta` sits behind the `beta` flag and answers `404` until it is enabled
+  for the visitor.
 - `/toggles` is the JSON admin API, behind `Bearer demo-token`.
 
-The flags live in memory, so a restart clears them.
+The flag starts with one actor gate (`demo-user`), so it exists and the admin
+`PUT` has something to replace. Anonymous visitors still get `404`. The flags
+live in memory, so a restart clears them.
 
 ## Run it
 
@@ -32,7 +35,7 @@ curl -i -X PUT http://127.0.0.1:3000/toggles/beta \
   -d '{"boolean":true}'
 ```
 
-`204 No Content`. Reload `/beta`: it answers `200`.
+`200 OK` with the new gates. Reload `/beta`: it answers `200`.
 
 ## Turn it off
 

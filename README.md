@@ -1,9 +1,6 @@
 # toggles
 
 [![CI](https://github.com/Bindles/toggles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Bindles/toggles/actions/workflows/ci.yml)
-[![crates.io](https://img.shields.io/crates/v/toggles.svg)](https://crates.io/crates/toggles)
-[![docs.rs](https://docs.rs/toggles/badge.svg)](https://docs.rs/toggles)
-
 Feature flags for Rust, shaped like [Flipper](https://www.flippercloud.io).
 
 A flag is a name plus three gates: a boolean, an actor list and a percentage.
@@ -14,6 +11,9 @@ Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
 
 **Status:** 0.2.0. 47 tests. Format and clippy clean. SQLite tests run in
 memory; Postgres tests skip without `DATABASE_URL`.
+
+**Not on crates.io yet.** Until the first publish, depend on the git
+repositories. The snippets below use git dependencies.
 
 - [Why](#why)
 - [Features](#features)
@@ -69,16 +69,16 @@ audit history, or a remote service.
 
 ```toml
 [dependencies]
-toggles = "0.2"
+toggles = { git = "https://github.com/Bindles/toggles" }
 
 # One store:
-toggles-sqlx = "0.2"     # SQLite or Postgres
+toggles-sqlx = { git = "https://github.com/Bindles/toggles" }  # SQLite or Postgres
 # or use the built-in memory and file stores.
 
 # Framework glue, optional:
-toggles-axum = "0.2"
-toggles-admin = "0.2"
-# toggles-iron = "0.2"
+toggles-axum = { git = "https://github.com/Bindles/toggles" }
+toggles-admin = { git = "https://github.com/Bindles/toggles" }
+# toggles-iron = { git = "https://github.com/Bindles/toggles" }
 ```
 
 MSRV: Rust 1.89. Edition 2024.
@@ -303,11 +303,13 @@ let app = Admin::new(flags, Auth::Bearer("change-me".into())).router();
 |---|---|---|---|
 | GET | `/toggles` | — | `{"flags":[{name,enabled,gates}]}` |
 | GET | `/toggles/{flag}` | — | `{name,gates}`, or `404` |
-| PUT | `/toggles/{flag}` | `{boolean?, actors?, percentage?}` | `204` |
+| PUT | `/toggles/{flag}` | `{boolean?, actors?, percentage?}` | `200` and the new gates |
 | DELETE | `/toggles/{flag}` | — | `204` |
 
-`PUT` replaces every gate. A missing field means `null` or an empty list, not
-"keep the old value". Send the whole gate set:
+`PUT` replaces every gate of an existing flag. A missing field means `null` or
+an empty list, not "keep the old value". An unknown flag is `404`. A body with
+no gates (`{}`, `{"boolean":false}`) removes the flag; to keep a flag present
+but off for everyone, send `{"percentage":0}`. Send the whole gate set:
 
 ```sh
 curl -X PUT http://127.0.0.1:3000/toggles/checkout \
@@ -316,8 +318,9 @@ curl -X PUT http://127.0.0.1:3000/toggles/checkout \
   -d '{"boolean":true,"actors":["user-7"],"percentage":25}'
 ```
 
-`percentage` over 100 answers `422`. A missing or wrong token is `401`. The
-body limit is 64 KiB.
+`percentage` over 100 or a malformed body answers `422`. A missing or wrong
+token is `401`. The body limit is 64 KiB. `enable` and the other `Toggles`
+methods create a flag; the admin API only replaces or removes one.
 
 `Auth::Open` skips the token and logs a warning. Only use it on a private
 network.

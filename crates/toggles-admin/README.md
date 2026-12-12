@@ -1,6 +1,6 @@
 # toggles-admin
 
-A small JSON admin API for [`toggles`](https://crates.io/crates/toggles).
+A small JSON admin API for [`toggles`](https://github.com/Bindles/toggles).
 
 It is a plain axum router, so it mounts on an axum app or an iron app. Every
 route needs a bearer token. Whole-gate replacement keeps the semantics simple:
@@ -23,11 +23,13 @@ Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
 
 ```toml
 [dependencies]
-toggles = "0.2"
-toggles-admin = "0.2"
+toggles = { git = "https://github.com/Bindles/toggles" }
+toggles-admin = { git = "https://github.com/Bindles/toggles" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
+
+Not on crates.io yet. Use the git dependency above.
 
 ## Mount
 
@@ -55,7 +57,7 @@ Then the list is `/admin/toggles`.
 |---|---|---|---|
 | GET | `/toggles` | — | Every flag with its gates. |
 | GET | `/toggles/{flag}` | — | One flag with its gates. |
-| PUT | `/toggles/{flag}` | `{boolean?, actors?, percentage?}` | `204 No Content`. |
+| PUT | `/toggles/{flag}` | `{boolean?, actors?, percentage?}` | `200` and the new gates. |
 | DELETE | `/toggles/{flag}` | — | `204 No Content`. |
 
 The body limit is 64 KiB. These routes read and write only flags.
@@ -101,7 +103,7 @@ boolean gate is on.
 }
 ```
 
-`PUT` replaces **every** gate:
+`PUT` replaces **every** gate of a flag that already exists:
 
 ```json
 {"boolean": true, "actors": ["user-7", "user-9"], "percentage": 25}
@@ -112,23 +114,31 @@ boolean gate is on.
 - A missing `percentage` becomes `null`.
 - An unknown field is ignored.
 - `percentage` must be 0–100.
+- An unknown flag is `404`. `PUT` replaces; it never creates.
+- A body whose gates are all empty removes the flag. The core has no separate
+  “flag exists but is off” state: a flag with no gates is off and is not listed.
 
-To clear one gate, send the rest without it. To turn a flag off for everyone,
-send `{}` or `{"boolean":false}` with no actors and no percentage.
+Consequences:
+
+- `{}` or `{"boolean":false}` removes the flag.
+- To keep a flag off for everyone but still present, send
+  `{"percentage":0}`. No actor passes, and the flag stays in the list.
+- To change only the actors, send `boolean` and `percentage` too, or they are
+  lost.
 
 ## Status codes
 
 | Status | When |
 |---|---|
-| 200 | `GET` found the flag. |
-| 204 | `PUT` or `DELETE` succeeded. |
+| 200 | `GET` found the flag, or `PUT` replaced its gates. |
+| 204 | `DELETE` succeeded, including an unknown flag. |
 | 401 | Missing or wrong bearer token. |
-| 404 | `GET` of an unknown flag. |
+| 404 | `GET` or `PUT` of an unknown flag. |
 | 422 | Percentage above 100, or a body that is not the expected JSON. |
 | 500 | The store failed. |
 
-`DELETE` of an unknown flag is `204`; it is idempotent. `PUT` of an unknown
-flag creates it, so a `PUT` with `{}` creates an off flag.
+`DELETE` is idempotent. `PUT` requires the flag to exist; a new flag is made
+through `Toggles::enable` or the demo, not through this API.
 
 ## Examples
 
@@ -139,17 +149,17 @@ BASE=http://127.0.0.1:3000
 # List every flag.
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/toggles" | jq .
 
-# Turn a flag on for everyone.
-curl -s -o /dev/null -w '%{http_code}\n' -X PUT "$BASE/toggles/checkout" \
+# Turn an existing flag on for everyone. 200, with the new gates.
+curl -s -X PUT "$BASE/toggles/checkout" \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"boolean":true}'
 
 # A 10% rollout, with two ids always on.
-curl -s -o /dev/null -w '%{http_code}\n' -X PUT "$BASE/toggles/search" \
+curl -s -X PUT "$BASE/toggles/search" \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"actors":["user-7","user-9"],"percentage":10}'
 
-# Remove a flag and its gates.
+# Remove a flag and its gates. 204.
 curl -s -o /dev/null -w '%{http_code}\n' -X DELETE "$BASE/toggles/search" \
   -H "Authorization: Bearer $TOKEN"
 ```
@@ -189,8 +199,10 @@ The tests use `MemoryStore` and `tower::ServiceExt::oneshot`. They check:
 
 - `GET /toggles` returns every flag and its gates.
 - `GET` of an unknown flag returns `404`.
-- `PUT` creates a flag and replaces every gate.
+- `PUT` replaces every gate and returns `200` with the new gates.
 - A missing actor list clears the old actors.
+- `PUT` of an unknown flag returns `404`.
+- A gate set that is empty removes the flag.
 - `percentage = 101` returns `422`.
 - `DELETE` removes the flag and is idempotent.
 - A missing and a wrong token return `401`.
@@ -198,7 +210,7 @@ The tests use `MemoryStore` and `tower::ServiceExt::oneshot`. They check:
 
 ## Limits
 
-- No PATCH; `PUT` is whole-gate only.
+- No PATCH and no create through `PUT`; `PUT` is whole-gate only.
 - No history or audit table.
 - One bearer token.
 - No rate limit; put one at the proxy.

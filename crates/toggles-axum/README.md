@@ -1,6 +1,6 @@
 # toggles-axum
 
-axum 0.8 middleware for [`toggles`](https://crates.io/crates/toggles).
+axum 0.8 middleware for [`toggles`](https://github.com/Bindles/toggles).
 
 Hide a route while its flag is off. A hidden route answers `404`, so it looks
 like it does not exist. A store failure answers `500`, so an outage does not
@@ -21,11 +21,13 @@ Part of [#rustports](https://github.com/Bindles/bindles#rust-ports).
 
 ```toml
 [dependencies]
-toggles = "0.2"
-toggles-axum = "0.2"
+toggles = { git = "https://github.com/Bindles/toggles" }
+toggles-axum = { git = "https://github.com/Bindles/toggles" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
+
+Not on crates.io yet. Use the git dependency above.
 
 ## Use
 
