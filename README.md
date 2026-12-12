@@ -8,6 +8,8 @@ Feature flags for Rust, shaped like Ruby's [Flipper](https://github.com/flipperc
 [Source](https://github.com/Bindles/toggles) ·
 [Blog: flags without a service](https://bindles-rust-ports-qr8ppo.freebuff.site/blog/flags-without-a-service)
 
+Part of [#rustports](https://github.com/Bindles/bindles#rust-ports-rustports).
+
 A flag is off until a gate turns it on. Three gates exist: a boolean, a list of
 actors, and a stable percentage of actors. The core crate has no web
 dependency, so the same flags work in axum, iron and plain workers.
