@@ -27,6 +27,11 @@ axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
+> **When the crate is published.** On crates.io the same dependency takes a version:
+> `toggles-axum = "0.2.0"` instead of `git = "..."`. The exact
+> lines to change are in the
+> [release checklist](https://github.com/Bindles/bindles/blob/main/RELEASE.md).
+
 Not on crates.io yet. Use the git dependency above.
 
 ## Use

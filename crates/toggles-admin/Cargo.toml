@@ -1,9 +1,10 @@
 [package]
 name = "toggles-admin"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+license-file = "../../LICENSE"
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true

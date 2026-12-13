@@ -1,9 +1,10 @@
 [package]
 name = "toggles-sqlx"
-version = "0.1.0"
+version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+license-file = "../../LICENSE"
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
@@ -21,6 +22,11 @@ toggles = { path = "../toggles", version = "0.2.0" }
 default = []
 sqlite = ["sqlx/sqlite"]
 postgres = ["sqlx/postgres"]
+
+# docs.rs builds the default feature set only. Turn the stores on so the
+# database pages show up in the docs.
+[package.metadata.docs.rs]
+all-features = true
 
 [dev-dependencies]
 tempfile = "3"

@@ -26,7 +26,10 @@ toggles-iron = { git = "https://github.com/Bindles/toggles" }
 iron = "0.6"
 ```
 
-Not on crates.io yet. Use the git dependency above.
+Not on crates.io yet. Use the git dependency above. This crate will stay on
+git after the other crates publish: its name depends on `iron` from git, so it
+keeps `publish = false`. See the
+[release checklist](https://github.com/Bindles/bindles/blob/main/RELEASE.md).
 
 ## Use
 

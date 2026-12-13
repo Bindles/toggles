@@ -81,6 +81,11 @@ toggles-admin = { git = "https://github.com/Bindles/toggles" }
 # toggles-iron = { git = "https://github.com/Bindles/toggles" }
 ```
 
+> **When the crate is published.** On crates.io the same dependency takes a version:
+> `toggles = "0.2.0"` instead of `git = "..."`. The exact
+> lines to change are in the
+> [release checklist](https://github.com/Bindles/bindles/blob/main/RELEASE.md).
+
 MSRV: Rust 1.89. Edition 2024.
 
 ## Quick start
